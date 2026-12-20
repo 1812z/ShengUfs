@@ -56,8 +56,10 @@ static bool rootEntryUsed (const uint8_t *entry)
   return used != 0;
 }
 
-// Find the partition named "userdata" in LUN 0's primary GPT (4096-byte sectors), then read the
+// Find the partition named "unixnu" in LUN 0's primary GPT (4096-byte sectors), then read the
 // manifest at its first block. Read-only. Returns false only if the GPT itself is unusable.
+// Independent-partition build: the dedicated unixnu partition carved from the former Win11
+// space holds macOS, so Android's own "userdata" partition is never opened or written.
 static bool findRootLayout (RootLayout *layout, const char **why)
 {
   gRootDiagnostic.stage = "GPT header";
@@ -105,7 +107,7 @@ static bool findRootLayout (RootLayout *layout, const char **why)
     *why = "GPT entries CRC";
     return false;
   }
-  static const char wanted[] = "userdata";
+  static const char wanted[] = "unixnu";
   bool found = false;
   for (uint32_t index = 0; index < count; index++) {
     const uint8_t *entry = gScratch + index * 128;
